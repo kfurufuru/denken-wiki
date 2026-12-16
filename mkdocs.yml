@@ -324,6 +324,7 @@ nav:
     - 再出題ランキング: kakomon/reuse-ranking.md
     - 出題波予測（周期性分析）: kakomon/wave-analysis.md
     - 年度別解説:
+      - 令和8年（2026）: kakomon/R08.md
       - 令和7年（2025）: kakomon/R07.md
       - 令和6年（2024）: kakomon/R06.md
       - 令和5年（2023）: kakomon/R05.md

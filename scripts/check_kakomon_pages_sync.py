@@ -97,7 +97,7 @@ def article_for_compare(art: str) -> str:
 # 年度ページのパース（H23–R07）
 # ---------------------------------------------------------------------------
 # yml に収録のある DB 範囲のみ対象（H18–H22 は yml 非収録なので突合対象外）
-DB_PAGE_RE = re.compile(r"^(H2[3-9]|H30|R0[1-7])\.md$")
+DB_PAGE_RE = re.compile(r"^(H2[3-9]|H30|R0[1-9])\.md$")
 
 
 def parse_table_row(line: str):
