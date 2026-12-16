@@ -140,6 +140,19 @@ def chrono_key(year_label: str):
     return (yr, half)
 
 
+def short_year(year_label: str) -> str:
+    """'令和8年上期（2026年）' → 'R08'、'令和元年…' → 'R01'、'平成23年…' → 'H23'。"""
+    if "令和元年" in year_label:
+        return "R01"
+    m = re.search(r"令和(\d+)年", year_label)
+    if m:
+        return f"R{int(m.group(1)):02d}"
+    m = re.search(r"平成(\d+)年", year_label)
+    if m:
+        return f"H{int(m.group(1))}"
+    raise ValueError(f"年度ラベルを解釈できない: {year_label}")
+
+
 # ---------------------------------------------------------------------------
 # データロード
 # ---------------------------------------------------------------------------
@@ -209,11 +222,16 @@ def compute_reuse(rows):
 # ---------------------------------------------------------------------------
 def build() -> str:
     """by-year.md の全文を生成して返す（決定論的・タイムスタンプ無し）。"""
-    rows = []
+    pre_rows = []
     for slug in PRE_DB_PAGES:
-        rows.extend(parse_year_page(slug))
-    rows.extend(load_yml_rows())
+        pre_rows.extend(parse_year_page(slug))
+    yml_rows = load_yml_rows()
+    rows = pre_rows + yml_rows
     compute_reuse(rows)
+    # 範囲と件数は固定文言にせずデータから出す（年度を足すたびに文言だけ古くなるのを防ぐ）
+    first_yml = short_year(min((r["year_label"] for r in yml_rows), key=chrono_key))
+    last_yml = short_year(max((r["year_label"] for r in yml_rows), key=chrono_key))
+    first_all = short_year(min((r["year_label"] for r in rows), key=chrono_key))
 
     by_label = defaultdict(list)
     for r in rows:
@@ -223,7 +241,7 @@ def build() -> str:
     out = []
     out.append("# 📅 年度別 過去問一覧")
     out.append("")
-    out.append("> H18〜R07（312問）の出題を年度別に整理")
+    out.append(f"> {first_all}〜{last_yml}（{len(rows)}問）の出題を年度別に整理")
     out.append("")
     for label in ordered:
         out.append(f"## {label}")
@@ -241,8 +259,8 @@ def build() -> str:
     out.append("")
     out.append('!!! note "自動生成ファイル（手動編集禁止）"')
     out.append(
-        "    このページは `_data/kakomon.yml`（H23–R07・正本247問）と年度ページ "
-        "`H18.md`–`H22.md`（H18–H22・65問）から `scripts/gen_kakomon_by_year.py` で自動生成しています。"
+        f"    このページは `_data/kakomon.yml`（{first_yml}–{last_yml}・正本{len(yml_rows)}問）と年度ページ "
+        f"`H18.md`–`H22.md`（H18–H22・{len(pre_rows)}問）から `scripts/gen_kakomon_by_year.py` で自動生成しています。"
     )
     out.append(
         "    **直接編集せず**、データ元（kakomon.yml もしくは該当年度ページ）を修正して再生成してください。"
