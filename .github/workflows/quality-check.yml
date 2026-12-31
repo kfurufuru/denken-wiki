@@ -166,6 +166,8 @@ jobs:
         run: python scripts/check_kakomon_dual_sync.py
       - name: kakomon by-year + year-page sync guard (yml ↔ 派生md)
         run: python scripts/check_kakomon_pages_sync.py
+      - name: kakomon form-label guard self-test
+        run: python scripts/check_kakomon_pages_sync.py --self-test
       # 照合日パーサ回帰ガード: パーサが壊れると記事は WARN（STALE ではない）に落ち、
       # 月次 audit-stale-evidence は issue を立てず無音化する。PR 時点で破壊を検出する。
       - name: check_stale_evidence self-test (照合日パーサ回帰ガード)

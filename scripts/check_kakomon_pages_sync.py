@@ -13,7 +13,7 @@ by-year.md は手動メンテ時代に R06/R07 が丸ごと別問題へドリフ
 一部の問で yml と食い違っていた（例: R06下問3 yml「電路の絶縁の原則と例外/省令5条」
 ↔ ページ「保安原則/省令1-4条」）。派生 md が静かにズレるのを機械検出する。
 
-## 2 つのチェック
+## 3 つのチェック
 
 - **Check A: by-year.md 同期** … `gen_kakomon_by_year.py` で再生成した内容と一致するか
   （= yml + H18–H22 年度ページの射影と一致するか）。ズレたら ERROR。
@@ -25,10 +25,16 @@ by-year.md は手動メンテ時代に R06/R07 が丸ごと別問題へドリフ
     - article … 正規化（§N→第N条）後に比較。違えば WARNING（年度ページは
       代表条文のみ載せる運用差があるため非致命）。
 
+- **Check C: 形式（穴埋／論説／計算）** … 年度ページと、docs 全体の
+  「年度 | 問N | … | 形式」の表を yml の form と突き合わせる。違えば ERROR。
+  形式の表記が yml とページでばらけると、自作の設問が過去問として紛れても
+  気づけない（2026-12-31・PR #202 で18問の形式と16件の自作設問を是正した）。
+
 ## 使い方
 
     python scripts/check_kakomon_pages_sync.py            # 全チェック（ズレたら exit 1）
     python scripts/check_kakomon_pages_sync.py --list      # 不整合を一覧表示（exit 0・調査用）
+    python scripts/check_kakomon_pages_sync.py --self-test # Check C の検出力の確認
 
 CI 連携は `.github/workflows/quality-check.yml`。再生成は
 `python scripts/gen_kakomon_by_year.py`。
@@ -161,6 +167,106 @@ def load_yml_map():
     return out
 
 
+# ---------------------------------------------------------------------------
+# Check C: 形式（穴埋／論説／計算）
+# ---------------------------------------------------------------------------
+YEAR_CELL_RE = re.compile(r"^(H\d\d|R0\d)([上下]?)期?$")
+FORM_CELL_RE = re.compile(r"^(穴埋|論説|計算)め?(?:問題)?(?:（[^）]*）)?\s*✅?$")
+# これより少なければ、表の書式が変わって読めていない（0件のまま合格にしない）
+MIN_FORM_ROWS = 250
+
+
+def _bare(cell: str) -> str:
+    return cell.replace("*", "").strip()
+
+
+def iter_form_rows(text: str, page_year: str = ""):
+    """表の行から (行番号, 年度, 問番号, 形式) を取り出す。
+
+    page_year を渡すと年度ページとして読む（年度は見出しの上期/下期から補う）。
+    """
+    half = ""
+    for i, line in enumerate(text.splitlines(), 1):
+        if page_year:
+            hm = re.match(r"^##\s*(上|下)期", line)
+            if hm:
+                half = hm.group(1)
+        s = line.strip()
+        if not s.startswith("|"):
+            continue
+        cells = [_bare(c) for c in s.strip("|").split("|")]
+        year = page_year + half if page_year else ""
+        if not page_year:
+            ym = YEAR_CELL_RE.match(cells[0])
+            if not ym:
+                continue
+            year = ym.group(1) + ym.group(2)
+            cells = cells[1:]
+        nm = re.match(r"^問\s*(\d+)$", cells[0]) if cells else None
+        if not nm:
+            continue
+        forms = [m.group(1) for m in map(FORM_CELL_RE.match, cells[1:]) if m]
+        if len(forms) == 1:
+            yield i, year, int(nm.group(1)), forms[0]
+
+
+def form_mismatches(rows, forms):
+    """yml に在る問だけを比べる。yml の「計算/論説」はどちらの表記も認める。"""
+    return [
+        (i, y, n, f, forms[(y, n)])
+        for i, y, n, f in rows
+        if (y, n) in forms and f not in forms[(y, n)].split("/")
+    ]
+
+
+def check_forms() -> int:
+    data = yaml.safe_load(gen.YML.read_text(encoding="utf-8")) or {}
+    forms = {(str(p["year"]), p["num"]): p["form"] for p in data.get("problems", []) or []}
+    total, errors = 0, []
+    for path in sorted((ROOT / "docs").rglob("*.md")):
+        is_year = path.parent == KAKOMON_DIR and DB_PAGE_RE.match(path.name)
+        rows = [
+            r
+            for r in iter_form_rows(path.read_text(encoding="utf-8"), path.stem if is_year else "")
+            if (r[1], r[2]) in forms
+        ]
+        total += len(rows)
+        errors += [(path.relative_to(ROOT).as_posix(), *e) for e in form_mismatches(rows, forms)]
+    print("")
+    print(f"[Check C] 形式の表記 {total} 行を yml の form と突合")
+    for f, i, y, n, got, want in errors:
+        print(f"  [ERROR] {f}:{i} {y} 問{n}  page='{got}' / yml='{want}'")
+    if total < MIN_FORM_ROWS:
+        print(f"  [ERROR] 読めた行が {MIN_FORM_ROWS} 行より少ない。表の書式が変わっていないか確かめる")
+        return 1
+    if not errors:
+        print("  form: OK")
+    return 1 if errors else 0
+
+
+def self_test() -> int:
+    forms = {("R05下", 4): "論説", ("H23", 13): "計算/論説"}
+    cases = [
+        ("| R05下 | 問4 | 穴埋 | x |", "", 1),
+        ("| **R05下** | **問4** | **穴埋め** ✅ | x |", "", 1),
+        ("| R05下 | 問4 | x | 穴埋（適否） | y |", "", 1),
+        ("| R05下 | 問4 | 論説 | x |", "", 0),
+        ("| H23 | 問13 | 計算 | x |", "", 0),
+        ("| R05下 | 問4 | 穴埋の対策 | x |", "", 0),
+        ("| H22 | 問4 | 穴埋 | x |", "", 0),
+        ("## 上期\n| 問4 | x | y | 穴埋 | z |\n## 下期\n| 問4 | x | y | 穴埋 | z |", "R05", 1),
+        ("## 下期\n| 問4 | x | y | 論説 | z |", "R05", 0),
+    ]
+    bad = 0
+    for text, year, want in cases:
+        got = len(form_mismatches(iter_form_rows(text, year), forms))
+        if got != want:
+            bad += 1
+            print(f"  [NG] {text!r}: 期待 {want} / 実測 {got}")
+    print(f"self-test: {len(cases) - bad}/{len(cases)} passed")
+    return 1 if bad else 0
+
+
 def run(list_only: bool = False) -> int:
     ymlmap = load_yml_map()
 
@@ -228,19 +334,23 @@ def run(list_only: bool = False) -> int:
 
     b_rc = 1 if topic_errors else 0
 
+    c_rc = check_forms()
+
     print("")
     if list_only:
         print("(--list モード: exit 0)")
         return 0
-    rc = 1 if (a_rc or b_rc) else 0
+    rc = 1 if (a_rc or b_rc or c_rc) else 0
     if rc == 0:
-        print("OK check_kakomon_pages_sync: by-year.md・年度ページとも kakomon.yml と整合")
+        print("OK check_kakomon_pages_sync: by-year.md・年度ページ・形式の表記とも kakomon.yml と整合")
     else:
         print("[FAIL] 不整合あり。gen_kakomon_by_year.py で再生成、または年度ページを yml に合わせて是正してください")
     return rc
 
 
 def main() -> int:
+    if "--self-test" in sys.argv[1:]:
+        return self_test()
     return run(list_only="--list" in sys.argv[1:])
 
 
