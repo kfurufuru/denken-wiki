@@ -1023,14 +1023,14 @@ problems:
     num: 3
     topic: "高圧架空電線路の接地工事"
     theme: "setsuchi"
-    form: "穴埋"
+    form: "論説"
     article: "解釈§17"
   - year: "R04上"
     year_label: "令和4年上期（2022年）"
     num: 4
     topic: "高圧屋側電線路の施設"
     theme: "haisen-koji"
-    form: "穴埋"
+    form: "論説"
     article: "解釈§110"
   - year: "R04上"
     year_label: "令和4年上期（2022年）"
@@ -1107,7 +1107,7 @@ problems:
     num: 2
     topic: "電気設備技術基準に規定されているものの選定"
     theme: "yogo-teigi"
-    form: "穴埋"
+    form: "論説"
     article: "省令§1〜§4"
   - year: "R04下"
     year_label: "令和4年下期（2022年）"
@@ -1191,7 +1191,7 @@ problems:
     num: 1
     topic: "電気事業法に基づく主任技術者"
     theme: "shunin-gijutsusha"
-    form: "穴埋"
+    form: "論説"
     article: "事業法§43"
   - year: "R05上"
     year_label: "令和5年上期（2023年）"
@@ -1247,7 +1247,7 @@ problems:
     num: 9
     topic: "住宅及び住宅以外の場所の屋内電路の対地電圧"
     theme: "shiyo-basho"
-    form: "穴埋"
+    form: "論説"
     article: "解釈§143"
   - year: "R05上"
     year_label: "令和5年上期（2023年）"
@@ -1303,7 +1303,7 @@ problems:
     num: 4
     topic: "高圧の機械器具の施設（さく・へいの施設等）"
     theme: "shiyo-basho"
-    form: "穴埋"
+    form: "論説"
     article: "解釈§21"
   - year: "R05下"
     year_label: "令和5年下期（2023年）"
@@ -1317,14 +1317,14 @@ problems:
     num: 6
     topic: "支持物昇降に使用する足場金具等"
     theme: "shijimono"
-    form: "穴埋"
+    form: "論説"
     article: "解釈§53"
   - year: "R05下"
     year_label: "令和5年下期（2023年）"
     num: 7
     topic: "分散型電源の系統連系設備に係る用語の定義"
     theme: "bunsan-dengen"
-    form: "穴埋"
+    form: "論説"
     article: "解釈§220"
   - year: "R05下"
     year_label: "令和5年下期（2023年）"
@@ -1338,7 +1338,7 @@ problems:
     num: 9
     topic: "ライティングダクト工事での屋内配線の施設"
     theme: "haisen-koji"
-    form: "穴埋"
+    form: "論説"
     article: "解釈§165"
   - year: "R05下"
     year_label: "令和5年下期（2023年）"
@@ -1364,9 +1364,9 @@ problems:
   - year: "R05下"
     year_label: "令和5年下期（2023年）"
     num: 13
-    topic: "供給支障事故発生時の対応方法（計算）"
+    topic: "供給支障事故発生時の対応方法"
     theme: "shisetsu-kanri"
-    form: "計算"
+    form: "穴埋"
     article: "−"
   # --- 令和6年上期 ---
   - year: "R06上"
@@ -1466,7 +1466,7 @@ problems:
     num: 1
     topic: "一般用電気工作物の定義"
     theme: "jigyoho-taikei"
-    form: "穴埋"
+    form: "論説"
     article: "事業法§38"
   - year: "R06下"
     year_label: "令和6年下期（2024年）"
@@ -1480,14 +1480,14 @@ problems:
     num: 3
     topic: "電路の絶縁の原則と例外"
     theme: "zetsuen"
-    form: "論説"
+    form: "穴埋"
     article: "省令§5"
   - year: "R06下"
     year_label: "令和6年下期（2024年）"
     num: 4
     topic: "B種接地工事の接地抵抗値"
     theme: "setsuchi"
-    form: "穴埋"
+    form: "計算"
     article: "解釈§17"
   - year: "R06下"
     year_label: "令和6年下期（2024年）"
@@ -1501,7 +1501,7 @@ problems:
     num: 6
     topic: "地中電線と他の地中電線等との接近又は交差"
     theme: "chichuu-densen"
-    form: "穴埋"
+    form: "論説"
     article: "解釈§125"
   - year: "R06下"
     year_label: "令和6年下期（2024年）"
@@ -1607,7 +1607,7 @@ problems:
     num: 8
     topic: "低圧配線及び高圧配線の施設"
     theme: "haisen-koji"
-    form: "論説"
+    form: "穴埋"
     article: "解釈§167,§168"
   - year: "R07上"
     year_label: "令和7年上期（2025年）"
@@ -1621,7 +1621,7 @@ problems:
     num: 10
     topic: "高圧交流負荷開閉器のSO動作"
     theme: "shisetsu-kanri"
-    form: "論説"
+    form: "穴埋"
     article: "−"
   - year: "R07上"
     year_label: "令和7年上期（2025年）"
@@ -1671,7 +1671,7 @@ problems:
     num: 4
     topic: "電気設備の接地"
     theme: "setsuchi"
-    form: "穴埋"
+    form: "論説"
     article: "解釈§17,§29"
   - year: "R07下"
     year_label: "令和7年下期（2025年）"
@@ -1713,7 +1713,7 @@ problems:
     num: 10
     topic: "高圧受電設備の単線結線図の機器"
     theme: "shisetsu-kanri"
-    form: "論説"
+    form: "穴埋"
     article: "−"
   - year: "R07下"
     year_label: "令和7年下期（2025年）"
