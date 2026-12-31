@@ -51,7 +51,6 @@ PLACEHOLDER_ALLOWLIST = {
     "docs/articles/kijun/11.md": 2,
     # 解消済み（2026-08-28 監査是正）: pse-2.md の「[要確認: …H28問6…]」は、
     # kakomon.yml 突合で当該2件が電気用品安全法の出題でないと確定したため実績行ごと撤去。
-    "docs/articles/other/pse-10.md": 1,
     "docs/themes/hatsuhendenjo.md": 3,
     "docs/themes/setsuchi.md": 1,
 }
