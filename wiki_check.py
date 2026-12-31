@@ -53,7 +53,6 @@ PLACEHOLDER_ALLOWLIST = {
     # kakomon.yml 突合で当該2件が電気用品安全法の出題でないと確定したため実績行ごと撤去。
     "docs/articles/other/pse-10.md": 1,
     "docs/themes/hatsuhendenjo.md": 3,
-    "docs/themes/pse-anzen-ho.md": 1,
     "docs/themes/setsuchi.md": 1,
 }
 
